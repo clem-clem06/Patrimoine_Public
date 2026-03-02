@@ -1,0 +1,353 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Panneau d'Administration{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/admin_parametres.js') }}" defer></script>
+{% endblock %}
+
+{% block body %}
+    <div class="container my-5" id="admin_dashboard">
+
+        {# ================================================================= #}
+        {# EN-TÊTE PRINCIPAL #}
+        {# ================================================================= #}
+        <div class="card shadow border-0 mb-5">
+            <div class="card-header bg-success text-white p-4 d-flex justify-content-between align-items-center">
+                <h3 class="mb-0 fs-3 fw-bold"><i class="bi bi-gear-fill me-2"></i> Panneau d'Administration</h3>
+                <span class="badge text-black bg-white fs-6 shadow-sm"><i class="bi bi-shield-lock-fill me-1"></i>Administration</span>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+
+                {# ========================================================== #}
+                {# SECTION 1 : UTILISATEURS #}
+                {# ========================================================== #}
+                <h4 class="text-success border-bottom pb-2 mb-4 fw-bold">
+                    <i class="bi bi-people-fill me-2"></i> Gestion des Comptes Utilisateurs
+                </h4>
+
+                <div class="d-flex justify-content-end mb-3">
+                    <a href="{{ path('admin_user_new') }}" class="btn btn-success fw-bold shadow-sm">
+                        <i class="bi bi-person-plus-fill me-1"></i> Ajouter un utilisateur
+                    </a>
+                </div>
+
+                <div class="bg-light p-3 rounded mb-5 border border-success border-opacity-25">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 bg-white shadow-sm rounded overflow-hidden">
+                            <thead class="table-success">
+                            <tr>
+                                <th>Identifiant</th>
+                                <th>Rôle</th>
+                                <th>État</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for user in users %}
+                                <tr class="align-middle">
+                                    <td class="fs-5 fw-bold">{{ user.identifiant }}</td>
+                                    <td>
+                                    <span class="badge {{ user.roleString == 'admin' ? 'bg-danger' : 'bg-info text-dark' }} px-3 py-2 border border-{{ user.roleString == 'admin' ? 'danger' : 'info' }}">
+                                        {{ user.roleString|upper }}
+                                    </span>
+                                    </td>
+                                    <td>
+                                        {% if user.supprimer == 'non' %}
+                                            <span class="badge bg-success py-2"><i class="bi bi-check-circle-fill me-1"></i> Actif</span>
+                                        {% else %}
+                                            <span class="badge bg-danger py-2"><i class="bi bi-x-circle-fill me-1"></i> Désactivé</span>
+                                            {% if user.dateSupp %}
+                                                <small class="d-block text-muted mt-1 fw-bold">le {{ user.dateSupp|date('d/m/Y') }}</small>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        {% if user.roleString != 'admin' %}
+                                            <a href="{{ path('admin_user_edit', {id: user.id}) }}" class="btn btn-sm btn-warning fw-bold shadow-sm me-1" title="Modifier">
+                                                <i class="bi bi-pencil-fill"></i> Modifier
+                                            </a>
+
+                                            {# ---> C'EST ICI QUE ÇA CHANGE <--- #}
+                                            <button type="button"
+                                                    class="btn btn-sm fw-bold shadow-sm btn-toggle-user {{ user.supprimer == 'non' ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                                                    data-url="{{ path('admin_user_disable', {id: user.id}) }}"
+                                                    data-nom="{{ user.identifiant }}"
+                                                    data-action="{{ user.supprimer == 'non' ? 'désactiver' : 'réactiver' }}"
+                                                    data-bs-toggle="modal" data-bs-target="#modalToggleUser">
+                                                {% if user.supprimer == 'non' %}
+                                                    <i class="bi bi-person-x-fill"></i> Désactiver
+                                                {% else %}
+                                                    <i class="bi bi-person-check-fill"></i> Réactiver
+                                                {% endif %}
+                                            </button>
+
+                                        {% else %}
+                                            <span class="badge bg-secondary px-3 py-2 border border-secondary"><i class="bi bi-shield-fill-check me-1"></i> Compte Protégé</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="4" class="text-center py-4 text-muted fw-bold">Aucun utilisateur trouvé.</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {# ========================================================== #}
+                {# SECTION 2 : PARAMÈTRES DES LISTES DÉROULANTES #}
+                {# ========================================================== #}
+                <h4 class="text-success border-bottom pb-2 mb-4 mt-5 fw-bold">
+                    <i class="bi bi-card-list me-2"></i> Menus Déroulants (Fiches de Collection)
+                </h4>
+                <div class="alert alert-light border small text-muted mb-4">
+                    <i class="bi bi-info-circle-fill me-1"></i> Ces éléments apparaissent dans les formulaires de création et modification d'œuvres.
+                </div>
+
+                <div class="row g-4">
+                    {# --- COLONNE GAUCHE : TYPES D'OBJETS --- #}
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm border-0 h-100 border-top border-4 border-success">
+                            <div class="card-header bg-white pb-0 border-0 pt-4 px-4">
+                                <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-tags-fill text-success me-2"></i> Types d'objets & Préfixes</h5>
+                            </div>
+                            <div class="card-body p-4">
+
+                                {# Formulaire d'ajout rapide (Bouton Texte) #}
+                                <form action="{{ path('admin_type_add') }}" method="POST" class="row g-2 mb-4 bg-light p-3 rounded border">
+                                    <div class="col-sm-5">
+                                        <label for="add-type-nom" class="small fw-bold text-muted mb-1">Nom du type</label>
+                                        <input id="add-type-nom" type="text" name="nom_type" class="form-control form-control-sm" placeholder="Ex: Peinture" required>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label for="add-type-prefix" class="small fw-bold text-muted mb-1">Préfixe</label>
+                                        <input id="add-type-prefix" type="text" name="prefix_type" class="form-control form-control-sm" placeholder="Ex: P">
+                                    </div>
+                                    <div class="col-sm-3 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-success btn-sm fw-bold w-100 shadow-sm">Ajouter</button>
+                                    </div>
+                                </form>
+
+                                <div class="table-responsive border rounded" style="max-height: 350px; overflow-y: auto;">
+                                    <table class="table table-hover bg-white mb-0">
+                                        <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th>Nom</th>
+                                            <th>Préfixe</th>
+                                            <th class="text-end pe-3">Actions</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {% for type in types %}
+                                            <tr>
+                                                <td class="align-middle fw-bold">{{ type.type }}</td>
+                                                <td class="align-middle text-muted">{{ type.prefix }}</td>
+                                                <td class="text-end pe-3">
+                                                    {# Bouton Modifier (Texte) #}
+                                                    <button type="button" class="btn btn-sm btn-outline-warning shadow-sm me-1 btn-edit-type fw-bold"
+                                                            data-id="{{ type.id }}" data-nom="{{ type.type }}" data-prefix="{{ type.prefix }}"
+                                                            data-bs-toggle="modal" data-bs-target="#modalEditType">
+                                                        Modifier
+                                                    </button>
+                                                    {# Bouton Supprimer (Texte) #}
+                                                    <button type="button" class="btn btn-sm btn-outline-danger shadow-sm btn-delete-type fw-bold"
+                                                            data-url="{{ path('admin_type_delete', {id: type.id}) }}" data-nom="{{ type.type }}"
+                                                            data-bs-toggle="modal" data-bs-target="#modalDeleteType">
+                                                        Supprimer
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        {% else %}
+                                            <tr><td colspan="3" class="text-center text-muted">Aucun type enregistré.</td></tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# --- COLONNE DROITE : LOCALISATIONS --- #}
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm border-0 h-100 border-top border-4 border-success">
+                            <div class="card-header bg-white pb-0 border-0 pt-4 px-4">
+                                <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-geo-alt-fill text-success me-2"></i> Localisations</h5>
+                            </div>
+                            <div class="card-body p-4">
+
+                                {# Formulaire d'ajout rapide (Bouton Texte) #}
+                                <form action="{{ path('admin_localisation_add') }}" method="POST" class="row g-2 mb-4 bg-light p-3 rounded border">
+                                    <div class="col-sm-9">
+                                        <label for="add-loc-nom" class="small fw-bold text-muted mb-1">Nom du bâtiment / lieu</label>
+                                        <input id="add-loc-nom" type="text" name="nom_localisation" class="form-control form-control-sm" placeholder="Ex: Mairie, Église..." required>
+                                    </div>
+                                    <div class="col-sm-3 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-success text-white btn-sm fw-bold w-100 shadow-sm">Ajouter</button>
+                                    </div>
+                                </form>
+
+                                <div class="table-responsive border rounded" style="max-height: 350px; overflow-y: auto;">
+                                    <table class="table table-hover bg-white mb-0">
+                                        <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th>Nom</th>
+                                            <th class="text-end pe-3">Actions</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {% for loc in localisations %}
+                                            <tr>
+                                                <td class="align-middle fw-bold">{{ loc.nom }}</td>
+                                                <td class="text-end pe-3">
+                                                    {# Bouton Modifier (Texte) #}
+                                                    <button type="button" class="btn btn-sm btn-outline-warning shadow-sm me-1 btn-edit-loc fw-bold"
+                                                            data-id="{{ loc.id }}" data-nom="{{ loc.nom }}"
+                                                            data-bs-toggle="modal" data-bs-target="#modalEditLoc">
+                                                        Modifier
+                                                    </button>
+                                                    {# Bouton Supprimer (Texte) #}
+                                                    <button type="button" class="btn btn-sm btn-outline-danger shadow-sm btn-delete-loc fw-bold"
+                                                            data-url="{{ path('admin_localisation_delete', {id: loc.id}) }}" data-nom="{{ loc.nom }}"
+                                                            data-bs-toggle="modal" data-bs-target="#modalDeleteLoc">
+                                                        Supprimer
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        {% else %}
+                                            <tr><td colspan="2" class="text-center text-muted">Aucune localisation enregistrée.</td></tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================================================================= #}
+    {# MODALES DE MODIFICATION (Jaune) #}
+    {# ================================================================= #}
+    <div class="modal fade" id="modalEditType" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-warning shadow-lg">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i> Modifier un Type</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <form id="form-edit-type" method="POST" data-base-url="{{ path('admin_type_edit', {id: 'ID_PLACEHOLDER'}) }}">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="input-edit-type-nom" class="form-label fw-bold">Nom du type</label>
+                            <input type="text" name="nom_type" id="input-edit-type-nom" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="input-edit-type-prefix" class="form-label fw-bold">Préfixe</label>
+                            <input type="text" name="prefix_type" id="input-edit-type-prefix" class="form-control">
+                            <div class="form-text mt-1"><i class="bi bi-info-circle me-1"></i> Utilisé pour la génération automatique du N° Inventaire.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light justify-content-center">
+                        <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-warning fw-bold shadow-sm text-dark"><i class="bi bi-save-fill me-1"></i> Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalEditLoc" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-warning shadow-lg">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i> Modifier une Localisation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <form id="form-edit-loc" method="POST" data-base-url="{{ path('admin_localisation_edit', {id: 'ID_PLACEHOLDER'}) }}">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="input-edit-loc-nom" class="form-label fw-bold">Nom de la localisation</label>
+                            <input type="text" name="nom_localisation" id="input-edit-loc-nom" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light justify-content-center">
+                        <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-warning fw-bold shadow-sm text-dark"><i class="bi bi-save-fill me-1"></i> Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {# ================================================================= #}
+    {# MODALES DE SUPPRESSION ET CHANGEMENT DE STATUT #}
+    {# ================================================================= #}
+
+    {# ---> LA NOUVELLE MODALE POUR LES UTILISATEURS EST ICI <--- #}
+    <div class="modal fade" id="modalToggleUser" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-warning shadow-lg">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Changer le statut</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <i class="bi bi-person-gear text-warning mb-3" style="font-size: 3rem;"></i>
+                    <p class="fs-5 fw-bold text-dark">Voulez-vous vraiment <span id="toggle-user-action"></span> l'utilisateur <br><span id="toggle-user-nom" class="text-warning"></span> ?</p>
+                    <p class="text-muted small">Vous pourrez toujours changer son statut plus tard.</p>
+                </div>
+                <div class="modal-footer bg-light justify-content-center">
+                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Annuler</button>
+                    <a href="#" id="btn-confirm-toggle-user" class="btn btn-warning fw-bold shadow-sm text-dark"><i class="bi bi-check-circle-fill me-1"></i> Oui, confirmer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Modales pour les types et localisations (Inchangées) #}
+    <div class="modal fade" id="modalDeleteType" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-danger shadow-lg">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Supprimer le type</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <i class="bi bi-trash3-fill text-danger mb-3" style="font-size: 3rem;"></i>
+                    <p class="fs-5 fw-bold text-dark">Voulez-vous vraiment supprimer le type <br><span id="delete-type-nom" class="text-danger"></span> ?</p>
+                    <p class="text-muted small">Cette action est irréversible. Si ce type est lié à des œuvres existantes, la suppression sera bloquée par sécurité.</p>
+                </div>
+                <div class="modal-footer bg-light justify-content-center">
+                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Annuler</button>
+                    <a href="#" id="btn-confirm-delete-type" class="btn btn-danger fw-bold shadow-sm"><i class="bi bi-x-circle-fill me-1"></i> Oui, supprimer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalDeleteLoc" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-danger shadow-lg">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Supprimer la localisation</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <i class="bi bi-trash3-fill text-danger mb-3" style="font-size: 3rem;"></i>
+                    <p class="fs-5 fw-bold text-dark">Voulez-vous vraiment supprimer la localisation <br><span id="delete-loc-nom" class="text-danger"></span> ?</p>
+                    <p class="text-muted small">Cette action est irréversible. Si cette localisation est utilisée par des œuvres, la suppression sera annulée.</p>
+                </div>
+                <div class="modal-footer bg-light justify-content-center">
+                    <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Annuler</button>
+                    <a href="#" id="btn-confirm-delete-loc" class="btn btn-danger fw-bold shadow-sm"><i class="bi bi-x-circle-fill me-1"></i> Oui, supprimer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Export de la recherche</title>
+    <style>
+        @page { margin: 40px 50px; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; color: #333; line-height: 1.4; }
+
+        .page-break { page-break-after: always; }
+
+        .header { text-align: center; border-bottom: 3px solid #198754; padding-bottom: 10px; margin-bottom: 20px; }
+        .header h1 { color: #198754; margin: 0; font-size: 24px; text-transform: uppercase; }
+        .header p { margin: 5px 0 0 0; font-size: 14px; color: #6c757d; }
+        .image-container { text-align: center; margin-bottom: 30px; }
+        .image-container img { max-width: 300px; max-height: 300px; border: 2px solid #e9ecef; border-radius: 5px; padding: 5px; background-color: #fff; }
+        .category { margin-bottom: 25px; page-break-inside: avoid; }
+        .category h2 { font-size: 16px; color: #198754; border-bottom: 1px solid #198754; padding-bottom: 5px; margin-bottom: 10px; text-transform: uppercase; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid #dee2e6; text-align: left; vertical-align: top; }
+        th { width: 35%; color: #495057; font-weight: bold; background-color: #f8f9fa; }
+        td { width: 65%; }
+        tr:last-child th, tr:last-child td { border-bottom: none; }
+
+    </style>
+</head>
+<body>
+
+{% if objets is empty %}
+    <div style="text-align: center; margin-top: 100px;">
+        <h1 style="color: #dc3545;">Aucun résultat à exporter.</h1>
+        <p>Votre recherche n'a retourné aucun objet.</p>
+    </div>
+{% else %}
+
+    {# On boucle sur toutes les fiches trouvées #}
+    {% for objet in objets %}
+
+        <div class="header">
+            <h1>{{ objet.numeroInventaire }}</h1>
+            <p>Fiche extraite le {{ "now"|date("d/m/Y") }}</p>
+        </div>
+
+        {% if objet.liensPhoto %}
+            {% set photos = objet.liensPhoto|split(',') %}
+            {% set nom_photo = photos[0]|trim %}
+            {% if '.' not in nom_photo %}{% set nom_photo = nom_photo ~ '.jpg' %}{% endif %}
+            <div class="image-container">
+                <img src="{{ image_dir ~ nom_photo }}" alt="Photo principale">
+            </div>
+        {% endif %}
+
+        {% if objet.type or objet.localisation or objet.emplacementExact %}
+            <div class="category">
+                <h2>Identification & Localisation</h2>
+                <table>
+                    {% if objet.type %}<tr><th>Type d'objet</th><td>{{ objet.type.type }}</td></tr>{% endif %}
+                    {% if objet.localisation %}<tr><th>Emplacement actuel</th><td>{{ objet.localisation.nom }}</td></tr>{% endif %}
+                    {% if objet.emplacementExact %}<tr><th>Précision emplacement</th><td>{{ objet.emplacementExact }}</td></tr>{% endif %}
+                </table>
+            </div>
+        {% endif %}
+
+        {% if objet.auteurAtelier or objet.datation or objet.emplacementDatation or objet.typeContenu or objet.bibliographie %}
+            <div class="category">
+                <h2>Auteur & Datation</h2>
+                <table>
+                    {% if objet.auteurAtelier %}<tr><th>Auteur / Atelier</th><td>{{ objet.auteurAtelier }}</td></tr>{% endif %}
+                    {% if objet.datation %}<tr><th>Datation</th><td>{{ objet.datation }}</td></tr>{% endif %}
+                    {% if objet.emplacementDatation %}<tr><th>Emplacement datation</th><td>{{ objet.emplacementDatation }}</td></tr>{% endif %}
+                    {% if objet.typeContenu %}<tr><th>Type contenu</th><td>{{ objet.typeContenu }}</td></tr>{% endif %}
+                    {% if objet.bibliographie %}<tr><th>Bibliographie</th><td>{{ objet.bibliographie|nl2br }}</td></tr>{% endif %}
+                </table>
+            </div>
+        {% endif %}
+
+        {% if objet.materiau or objet.technique or objet.dimensions or objet.descriptionVisuel or objet.description %}
+            <div class="category">
+                <h2>Description Technique</h2>
+                <table>
+                    {% if objet.materiau %}<tr><th>Matériaux</th><td>{{ objet.materiau }}</td></tr>{% endif %}
+                    {% if objet.technique %}<tr><th>Techniques</th><td>{{ objet.technique }}</td></tr>{% endif %}
+                    {% if objet.dimensions %}<tr><th>Dimensions</th><td>{{ objet.dimensions }}</td></tr>{% endif %}
+                    {% if objet.descriptionVisuel %}<tr><th>Description Visuelle</th><td>{{ objet.descriptionVisuel|nl2br }}</td></tr>{% endif %}
+                    {% if objet.description %}<tr><th>Description Complète</th><td>{{ objet.description|nl2br }}</td></tr>{% endif %}
+                </table>
+            </div>
+        {% endif %}
+
+        {% if objet.dateEntree or objet.provenanceStatut or objet.etatGeneral or objet.precisionEtat or objet.dateConstat %}
+            <div class="category">
+                <h2>Historique & État</h2>
+                <table>
+                    {% if objet.dateEntree %}<tr><th>Date d'entrée</th><td>{{ objet.dateEntree }}</td></tr>{% endif %}
+                    {% if objet.provenanceStatut %}<tr><th>Provenance</th><td>{{ objet.provenanceStatut|nl2br }}</td></tr>{% endif %}
+                    {% if objet.etatGeneral %}<tr><th>État général</th><td>{{ objet.etatGeneral.etat }}</td></tr>{% endif %}
+                    {% if objet.precisionEtat %}<tr><th>Précision état</th><td>{{ objet.precisionEtat }}</td></tr>{% endif %}
+                    {% if objet.dateConstat %}<tr><th>Date du constat</th><td>{{ objet.dateConstat }}</td></tr>{% endif %}
+                    {% if objet.restauration and objet.restauration != 'inconnu' %}<tr><th>Restauration</th><td>{{ objet.restauration|capitalize }}</td></tr>{% endif %}
+                </table>
+            </div>
+        {% endif %}
+
+        {# On saute une page SEULEMENT s'il y a une autre fiche après celle-ci #}
+        {% if not loop.last %}
+            <div class="page-break"></div>
+        {% endif %}
+
+    {% endfor %}
+
+{% endif %}
+</body>
+</html>

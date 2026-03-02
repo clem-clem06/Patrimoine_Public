@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ user.id ? 'Modifier' : 'Créer' }} un Utilisateur{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/admin_user_form.js') }}" defer></script>
+{% endblock %}
+
+{% block body %}
+    <div class="container my-5" id="user_form_container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                <div class="card shadow border-0 mb-4">
+                    {# L'en-tête s'adapte : Vert pour Créer, Jaune pour Modifier #}
+                    <div class="card-header {{ user.id ? 'bg-warning text-dark' : 'bg-success text-white' }} p-3 d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0 fs-4 fw-bold">
+                            <i class="bi {{ user.id ? 'bi-pencil-square' : 'bi-plus-circle' }} me-2"></i>
+                            {{ user.id ? 'Modifier l\'utilisateur ' ~ user.identifiant : 'Créer un nouvel utilisateur' }}
+                        </h3>
+                        <span class="badge bg-light text-{{ user.id ? 'warning' : 'success' }} border border-{{ user.id ? 'warning' : 'success' }} shadow-sm">
+                            Administration
+                        </span>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <form method="post" id="form-admin-user" novalidate>
+
+                            <h5 class="text-{{ user.id ? 'warning' : 'success' }} border-bottom pb-2 mb-4 fw-bold">
+                                <i class="bi bi-person-badge me-2"></i> Informations du compte
+                            </h5>
+
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <label for="input-identifiant" class="form-label fw-bold">Identifiant de connexion</label>
+                                    <input type="text" name="identifiant" id="input-identifiant" value="{{ user.identifiant }}" class="form-control form-control-lg" placeholder="Ex: j.dupont" required>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <label class="form-label fw-bold">Rôle d'accès</label>
+                                    <div class="alert alert-secondary py-2 small mb-2 text-dark border">
+                                        <i class="bi bi-info-circle-fill text-info me-1"></i> Le rôle détermine les permissions sur le logiciel.
+                                    </div>
+                                    <label for="input-role"></label>
+                                    <select name="role" id="input-role" class="form-select form-select-lg">
+                                        <option value="utilisateur" {{ user.roleString == 'utilisateur' ? 'selected' }}>
+                                            Utilisateur (Lecture seule des fiches / Consultation)
+                                        </option>
+                                        <option value="moderateur" {{ user.roleString == 'moderateur' ? 'selected' }}>
+                                            Modérateur (Gestion totale, création et modification des œuvres)
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-5">
+                                <div class="col-md-12">
+                                    <label for="input-password" class="form-label fw-bold">
+                                        Mot de passe
+                                        {% if user.id %}
+                                            <span class="text-muted small fw-normal ms-2">(Laissez vide pour conserver l'actuel)</span>
+                                        {% endif %}
+                                    </label>
+                                    <input type="password" name="password" id="input-password" class="form-control form-control-lg" {{ user.id ? '' : 'required' }}>
+                                </div>
+                            </div>
+
+                            {# BOUTONS FINAUX #}
+                            <div class="d-grid gap-2 mt-5">
+                                <button type="button" id="btn-pre-submit" class="btn {{ user.id ? 'bg-warning text-dark' : 'bg-success text-white' }} btn-lg py-3 shadow fw-bold text-dark">
+                                    <i class="bi bi-save-fill me-2"></i> {{ user.id ? 'ENREGISTRER LES MODIFICATIONS' : 'CRÉER L\'UTILISATEUR' }}
+                                </button>
+                                <a href="{{ path('admin_index') }}" class="btn btn-outline-secondary mt-2 fw-bold">
+                                    <i class="bi bi-x-circle me-1"></i> Annuler et retourner à la liste
+                                </a>
+                            </div>
+
+                            {# BOUTON FANTÔME POUR DÉCLENCHER LA MODALE #}
+                            <button type="button" id="btn-hidden-modal-trigger" class="d-none" data-bs-toggle="modal" data-bs-target="#modalConfirmationUser"></button>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================================================================= #}
+    {# FENÊTRE MODALE DE CONFIRMATION #}
+    {# ================================================================= #}
+    <div class="modal fade" id="modalConfirmationUser" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-{{ user.id ? 'warning' : 'success' }} shadow-lg">
+
+                <div class="modal-header bg-{{ user.id ? 'warning' : 'success' }} text-{{ user.id ? 'dark' : 'white' }}">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-question-circle-fill me-2"></i> Confirmation
+                    </h5>
+                    <button type="button" class="btn-close {{ user.id ? '' : 'btn-close-white' }}" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+
+                <div class="modal-body text-center p-4">
+                    <i class="bi {{ user.id ? 'bi-pencil-square text-warning' : 'bi-person-plus-fill text-success' }}" style="font-size: 3rem;"></i>
+                    <p class="fs-5 mt-3 fw-bold text-dark">
+                        {{ user.id ? 'Enregistrer les modifications ?' : 'Confirmer la création ?' }}
+                    </p>
+                    <p class="text-muted small mb-0">
+                        {{ user.id ? 'Vous êtes sur le point de mettre à jour ce compte utilisateur.' : 'Un nouveau compte avec ces accès va être créé et activé.' }}
+                    </p>
+                </div>
+
+                <div class="modal-footer bg-light justify-content-center">
+                    <button type="button" class="btn btn-secondary fw-bold px-4" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" id="btn-final-submit" class="btn btn-{{ user.id ? 'warning' : 'success' }} fw-bold px-4 shadow text-dark">
+                        <i class="bi bi-check-circle-fill me-1"></i> Oui, valider
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}

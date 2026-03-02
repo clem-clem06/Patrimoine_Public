@@ -1,0 +1,50 @@
+#collection {
+    .carte-oeuvre {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none; /* On enlève la bordure grise par défaut */
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Petite ombre de base */
+    }
+
+    /* Quand la souris passe dessus */
+
+    .carte-oeuvre:hover {
+        transform: translateY(-10px); /* L'élément remonte de 10 pixels */
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); /* L'ombre grandit */
+        cursor: pointer;
+    }
+
+    /* Pour que toutes les images aient la même taille */
+
+    .img-fit {
+        height: 250px;
+        width: 100%;
+        object-fit: contain;
+        background-color: #f8f9fa;
+    }
+
+    /* Style pour quand il n'y a pas de photo */
+
+    .no-photo {
+        height: 250px;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #888;
+        font-style: italic;
+    }
+
+    #switchCorbeille{
+        cursor: pointer;
+    }
+
+    #resultats-zone{
+        min-height: 300px;
+        transition: opacity 0.3s;
+    }
+
+    .fleche-carousel{
+        background-color: rgba(0,0,0,0.3);
+        border-radius: 5px;
+    }
+}

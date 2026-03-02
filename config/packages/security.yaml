@@ -1,0 +1,56 @@
+security:
+    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\Utilisateur
+                property: identifiant
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets|build)/
+            security: false
+        main:
+            lazy: true
+            provider: app_user_provider
+            user_checker: App\Security\UserChecker
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                default_target_path: app_collection
+            logout:
+                path: app_logout
+                # Une fois déconnecté, on retourne au login
+                target: app_login
+
+    role_hierarchy:
+        ROLE_MODERATEUR: ROLE_USER        # Le Modérateur a aussi les droits de l'User
+        ROLE_ADMIN:      ROLE_MODERATEUR  # L'Admin a aussi les droits du Modérateur (et donc de l'User)
+
+    # Note: Only the *first* matching rule is applied
+    access_control:
+        # 1. On laisse passer tout le monde sur la page de login
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+
+        # 2. Zone Admin
+        - { path: ^/admin, roles: ROLE_ADMIN }
+
+        # 3. Zone Modération
+        - { path: ^/moderation, roles: ROLE_MODERATEUR }
+
+        # 4. TOUT LE RESTE DU SITE nécessite d'être au moins USER
+        - { path: ^/, roles: ROLE_USER }
+
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4 # Lowest possible value for bcrypt
+                time_cost: 3 # Lowest possible value for argon
+                memory_cost: 10 # Lowest possible value for argon

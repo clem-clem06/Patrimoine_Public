@@ -1,0 +1,89 @@
+{# Ce fichier est rechargé par AJAX #}
+
+{% if objets is empty %}
+    <div class="alert alert-warning text-center mt-4">Aucun objet ne correspond à votre recherche.</div>
+{% else %}
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for objet in objets %}
+            <div class="col">
+                <a href="{{ path('app_collection_show', {'id': objet.id}) }}" class="text-decoration-none text-dark">
+                    <div class="card h-100 carte-oeuvre shadow-sm border-0">
+
+                    {# --- L'IMAGE --- #}
+                        {% if objet.liensPhoto %}
+                            {% set photos = objet.liensPhoto|split(',') %}
+                        {# CAS 1 : PLUSIEURS IMAGES -> CARROUSEL #}
+                        {% if photos|length > 1 %}
+                        <div id="carousel-{{ objet.id }}" class="carousel slide" data-bs-interval="false">
+                            <div class="carousel-inner">
+                                {% for photo in photos %}
+
+                                    {# --- VÉRIFICATION DE L'EXTENSION --- #}
+                                    {% set nom_photo = photo|trim %}
+                                    {% if '.' not in nom_photo %}
+                                        {% set nom_photo = nom_photo ~ '.jpg' %}
+                                    {% endif %}
+
+                                    <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                        <img src="{{ asset('uploads/' ~ nom_photo) }}"
+                                             class="card-img-top img-fit"
+                                             alt="Oeuvre {{ objet.numeroInventaire }}">
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {# Flèches de navigation (avec fond sombre pour les voir sur le blanc) #}
+                            <button class="carousel-control-prev" type="button" data-bs-target="#carousel-{{ objet.id }}" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon fleche-carousel" aria-hidden="true"></span>
+                                <span class="visually-hidden">Précédent</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#carousel-{{ objet.id }}" data-bs-slide="next">
+                                <span class="carousel-control-next-icon fleche-carousel" aria-hidden="true"></span>
+                                <span class="visually-hidden">Suivant</span>
+                            </button>
+                        </div>
+
+                        {# CAS 2 : UNE SEULE IMAGE #}
+                        {% else %}
+
+                            {# --- VÉRIFICATION DE L'EXTENSION --- #}
+                            {% set nom_photo = photos[0]|trim %}
+                            {% if '.' not in nom_photo %}
+                                {% set nom_photo = nom_photo ~ '.jpg' %}
+                            {% endif %}
+                             <img src="{{ asset('uploads/' ~ nom_photo) }}"
+                                  class="card-img-top img-fit"
+                                  alt="Oeuvre {{ objet.numeroInventaire }}">
+                        {% endif %}
+                        {% else %}
+                            <div class="card-img-top d-flex align-items-center justify-content-center bg-light no-photo">
+                                <i class="bi bi-camera-slash fs-1"></i>
+                                <span class="ms-2">
+                                    Pas de photo
+                                </span>
+                            </div>
+                        {% endif %}
+
+                        {# --- LE TEXTE --- #}
+                        <div class="card-body text-center">
+                            <h5 class="card-title fw-bold text-dark">
+                                    {{ objet.numeroInventaire }}
+                            </h5>
+
+                            {# Voire la date de suppression si on est dans la corbeille (Modo) #}
+                            {% if objet.supprimer == 'oui' and is_granted('ROLE_MODERATEUR') %}
+                                <div class="mt-2 badge bg-danger">SUPPRIMÉ LE {{ objet.dateSupp ? objet.dateSupp|date('d/m/Y') : '' }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {# Pagination #}
+    <div class="d-flex justify-content-center mt-5">
+        {{ knp_pagination_render(objets) }}
+    </div>
+
+{% endif %}

@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Alertes Prêts{% endblock %}
+
+{% block body %}
+    <div class="container my-5" id="alerte">
+        <h2 class="mb-4 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Alertes d'expiration (14 jours)</h2>
+
+        <div class="row">
+            {# --- COLONNE GAUCHE : PRÊTS ENTRANTS (Ce qu'on doit rendre) --- #}
+            <div class="col-md-6">
+                <div class="card shadow-sm border-success mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="m-0">Prêts REÇUS (À rendre)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if prets_entrants is empty %}
+                            <p class="text-muted p-3 m-0">Aucune alerte.</p>
+                        {% else %}
+                            <div class="list-group list-group-flush">
+                                {% for pret in prets_entrants %}
+                                    {% include 'alertes/_item_pret.html.twig' %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# --- COLONNE DROITE : PRÊTS SORTANTS (Ce qu'on doit récupérer) --- #}
+            <div class="col-md-6">
+                <div class="card shadow-sm border-success mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="m-0">Prêts DÉPOSÉS (À récupérer)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if prets_sortants is empty %}
+                            <p class="text-muted p-3 m-0">Aucune alerte.</p>
+                        {% else %}
+                            <div class="list-group list-group-flush">
+                                {% for pret in prets_sortants %}
+                                    {% include 'alertes/_item_pret.html.twig' %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

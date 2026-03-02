@@ -1,0 +1,20 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Note that the session will be started ONLY if you read or write from it.
+    session:
+        # Temps maximum d'inactivité en secondes (ex: 1800 = 30 minutes)
+        gc_maxlifetime: 1800
+
+        # Le cookie meurt s'il reste inactif pendant ce temps-là (en secondes)
+        cookie_lifetime: 1800
+
+    #esi: true
+    #fragments: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

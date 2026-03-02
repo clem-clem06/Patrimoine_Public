@@ -1,0 +1,128 @@
+{% extends 'base.html.twig' %}
+
+
+{% block javascripts %}
+    {{ parent() }} {# On garde l'importmap de base #}
+    <script src="{{ asset('js/collection.js') }}?v=1" defer></script>
+{% endblock %}
+
+{% block body %}
+    <div class="container my-5" id="collection">
+
+        {# --- ZONE DE RECHERCHE --- #}
+        <div class="card shadow mb-5 border-0 bg-light">
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
+                    <h4 class="m-0 fw-bold text-vert-fonce">Recherche Avancée</h4>
+
+                    {# ZONE DES SWITCHS (Prêts & Corbeille) #}
+                    <div class="d-flex align-items-center gap-3">
+
+                        {# LE BOUTON EXPORT PDF #}
+                        <button type="button" id="btnExportPdf" class="btn btn-info btn-sm fw-bold shadow-sm me-3" data-url-pdf="{{ path('app_collection_export_pdf') }}">
+                            <i class="bi bi-file-earmark-pdf-fill"></i> Exporter la recherche
+                        </button>
+
+                        {# SWITCH PRÊTS ENTRANTS (On nous a prêté) (Modo seulement) #}
+                        {% if is_granted('ROLE_MODERATEUR') %}
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="switchPretEntrant">
+                            <label class="form-check-label fw-bold text-primary small" for="switchPretEntrant">
+                                Prêts Reçus
+                            </label>
+                        </div>
+
+                        {# SWITCH PRÊTS SORTANTS (On a prêté) (Modo seulement) #}
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="switchPretSortant">
+                            <label class="form-check-label fw-bold text-info small" for="switchPretSortant">
+                                Prêts Déposés
+                            </label>
+                        </div>
+
+                        {# SWITCH CORBEILLE (Modo seulement) #}
+                            <div class="form-check form-switch border-start ps-4 ms-2">
+                                <input class="form-check-input" type="checkbox" id="switchCorbeille">
+                                <label class="form-check-label fw-bold text-danger" for="switchCorbeille">
+                                    Voir la Corbeille
+                                </label>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <form id="searchForm" class="row g-3" data-url="{{ path('app_collection') }}">
+                    {# INPUTS CACHÉS POUR LES SWITCHS #}
+                    <input type="hidden" name="corbeille" id="inputCorbeille" value="0">
+                    <input type="hidden" name="pret_entrant" id="inputPretEntrant" value="0">
+                    <input type="hidden" name="pret_sortant" id="inputPretSortant" value="0">
+
+                    {# 1. NUMÉRO INVENTAIRE #}
+                    <div class="col-md-4 col-lg-3">
+                        <label for="search-number" class="form-label fw-bold small">N° Inventaire</label>
+                        <input id="search-number" class="form-control" type="number" name="inv_number" placeholder="Ex: 4...">
+                    </div>
+
+                    {# 2. TYPE #}
+                    <div class="col-md-4 col-lg-3">
+                        <label for="search-type" class="form-label fw-bold small">Type</label>
+                        <input id="search-type" class="form-control" list="dl_types" name="type" placeholder="Ex: Peinture">
+                        <datalist id="dl_types">
+                            {% for t in liste_types %}<option value="{{ t }}">{% endfor %}
+                        </datalist>
+                    </div>
+
+                    {# 3. TECHNIQUE / MATÉRIAU #}
+                    <div class="col-md-4 col-lg-3">
+                        <label for="search-mat" class="form-label fw-bold small">Technique / Matériau</label>
+                        <input id="search-mat" class="form-control" list="dl_tech_mat" name="tech_mat" placeholder="Ex: Bois, Huile">
+                        <datalist id="dl_tech_mat">
+                            {% for tm in liste_tech_mat %}<option value="{{ tm }}">{% endfor %}
+                        </datalist>
+                    </div>
+
+                    {# 4. AUTEUR #}
+                    <div class="col-md-4 col-lg-3">
+                        <label for="search-auteur" class="form-label fw-bold small">Auteur / Atelier</label>
+                        <input id="search-auteur" class="form-control" list="dl_auteurs" name="auteur" placeholder="Nom...">
+                        <datalist id="dl_auteurs">
+                            {% for a in liste_auteurs %}<option value="{{ a }}">{% endfor %}
+                        </datalist>
+                    </div>
+
+                    {# 5. DATATION #}
+                    <div class="col-md-4 col-lg-3">
+                        <label for="search-dates" class="form-label fw-bold small">Datation</label>
+                        <input id="search-dates" class="form-control" list="dl_dates" name="date" placeholder="Siècle...">
+                        <datalist id="dl_dates">
+                            {% for d in liste_dates %}<option value="{{ d }}">{% endfor %}
+                        </datalist>
+                    </div>
+
+                    {# 6. LOCALISATION #}
+                    <div class="col-md-4 col-lg-3">
+                        <label for="search-loc" class="form-label fw-bold small">Localisation</label>
+                        <input id="search-loc" class="form-control" list="dl_locs" name="loc" placeholder="Lieu...">
+                        <datalist id="dl_locs">
+                            {% for l in liste_locs %}<option value="{{ l }}">{% endfor %}
+                        </datalist>
+                    </div>
+
+                    {# 7. VISUEL #}
+                    <div class="col-md-4 col-lg-6">
+                        <label for="search-desc" class="form-label fw-bold small">Description Visuel</label>
+                        <input id="search-desc" class="form-control" type="text" name="desc_vis" placeholder="Description...">
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {# --- ZONE DE RÉSULTATS --- #}
+        {# C'est ici que l'AJAX va insérer le fichier _liste_objets.html.twig #}
+        <div id="resultats-zone">
+            {% include 'collection/_liste_objets.html.twig' %}
+        </div>
+
+    </div>
+{% endblock %}

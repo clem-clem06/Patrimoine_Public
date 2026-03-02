@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique - {{ objet.numeroInventaire }}{% endblock %}
+
+{% block body %}
+
+    {# --- LE DICTIONNAIRE DE TRADUCTION DES CHAMPS --- #}
+    {% set noms_francais = {
+        'numeroInventaire': 'N° Inventaire',
+        'localisation': 'Localisation',
+        'emplacementExact': 'Précision emplacement',
+        'type': 'Type d\'objet',
+        'descriptionVisuel': 'Description Visuelle',
+        'description': 'Description complète',
+        'materiau': 'Matériau',
+        'technique': 'Technique',
+        'dimensions': 'Dimensions',
+        'auteurAtelier': 'Auteur / Atelier',
+        'datation': 'Datation',
+        'emplacementDatation': 'Emplacement de la datation',
+        'typeContenu': 'Type de contenu (Datation)',
+        'dateEntree': 'Date d\'entrée',
+        'provenanceStatut': 'Provenance / Statut',
+        'bibliographie': 'Bibliographie',
+        'dateConstat': 'Date du constat',
+        'etatGeneral': 'État général',
+        'precisionEtat': 'Précision sur l\'état',
+        'restauration': 'A été restauré',
+        'dateRestauration': 'Date restauration',
+        'commentaire': 'Commentaires internes',
+        'liensPhoto': 'Photos ajoutées/supprimées',
+        'supprimer': 'Mis à la corbeille',
+        'dateSupp': 'Date de mise à la corbeille',
+        'codePop': 'Code base POP',
+        'liensPop': 'Lien base POP',
+        'alerte': 'Alerte',
+        'classe': 'Classé au patrimoine',
+        'inscrit': 'Inscrit au patrimoine'
+    } %}
+
+    <div class="container mt-5">
+        <h2><i class="fas fa-history"></i> Historique de l'œuvre : <strong>{{ objet.numeroInventaire }}</strong></h2>
+
+        {# Bouton pour revenir à la fiche de l'œuvre #}
+        <a href="{{ path('app_collection_show', {'id': objet.id}) }}" class="btn btn-success mb-4">
+            &larr; Retour à l'œuvre
+        </a>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-secondary">
+                <tr>
+                    <th>Date & Heure</th>
+                    <th>Utilisateur</th>
+                    <th>Champ modifié</th>
+                    <th>Ancienne valeur</th>
+                    <th>Nouvelle valeur</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {% for log in historiques %}
+                        <tr>
+                            {# On utilise bien dateAction (nom de la propriété PHP) #}
+                            <td>{{ log.dateAction|date('d/m/Y H:i') }}</td>
+
+                            {# On utilise "utilisateur" et on va chercher son email #}
+                            <td><strong>{{ log.utilisateur.identifiant | default('Inconnu') }}</strong></td>
+
+                            {# On utilise le dictionnaire pour traduire. S'il ne trouve pas le mot, il affiche le nom brut (default) #}
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ noms_francais[log.champModifie] | default(log.champModifie) }}
+                                </span>
+                            </td>
+
+                            <td class="text-warning"><del>{{ log.ancienneValeur }}</del></td>
+                            <td class="text-success fw-bold">{{ log.nouvelleValeur }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Aucune modification enregistrée pour cette œuvre pour le moment.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

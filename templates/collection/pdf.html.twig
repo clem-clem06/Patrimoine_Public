@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Fiche {{ objet.numeroInventaire }}</title>
+    <style>
+        /* --- STYLES GLOBAUX POUR LE PDF --- */
+        @page { margin: 40px 50px; }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        /* --- EN-TÊTE --- */
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #198754; /* Vert Bootstrap */
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #198754;
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+        .header p {
+            margin: 5px 0 0 0;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        /* --- IMAGE --- */
+        .image-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .image-container img {
+            max-width: 300px;
+            max-height: 300px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            padding: 5px;
+            background-color: #fff;
+        }
+
+        /* --- CATÉGORIES ET TABLEAUX --- */
+        .category {
+            margin-bottom: 25px;
+            /* Empêche de couper une catégorie en deux sur 2 pages différentes si possible */
+            page-break-inside: avoid;
+        }
+        .category h2 {
+            font-size: 16px;
+            color: #198754;
+            border-bottom: 1px solid #198754;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #dee2e6;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            width: 35%;
+            color: #495057;
+            font-weight: bold;
+            background-color: #f8f9fa;
+        }
+        td {
+            width: 65%;
+        }
+        /* Enlève la bordure de la dernière ligne du tableau */
+        tr:last-child th, tr:last-child td {
+            border-bottom: none;
+        }
+
+    </style>
+</head>
+<body>
+
+{# --- EN-TÊTE DU PDF --- #}
+<div class="header">
+    <h1>{{ objet.numeroInventaire }}</h1>
+    <p>Fiche d'inventaire extraite le {{ "now"|date("d/m/Y") }}</p>
+</div>
+
+{# --- AFFICHAGE DE LA PREMIÈRE IMAGE (Si elle existe) --- #}
+{% if objet.liensPhoto %}
+    {% set photos = objet.liensPhoto|split(',') %}
+    {% set nom_photo = photos[0]|trim %}
+    {% if '.' not in nom_photo %}{% set nom_photo = nom_photo ~ '.jpg' %}{% endif %}
+
+    <div class="image-container">
+        <img src="{{ image_dir ~ nom_photo }}" alt="Photo principale">
+    </div>
+{% endif %}
+
+{# ========================================================== #}
+{# 1. IDENTIFICATION & LOCALISATION #}
+{# ========================================================== #}
+{% if objet.type or objet.localisation or objet.emplacementExact %}
+    <div class="category">
+        <h2>Identification & Localisation</h2>
+        <table>
+            {% if objet.type %}
+                <tr><th>Type d'objet</th><td>{{ objet.type.type }}</td></tr>
+            {% endif %}
+
+            {% if objet.localisation %}
+                <tr><th>Emplacement actuel</th><td>{{ objet.localisation.nom }}</td></tr>
+            {% endif %}
+
+            {% if objet.emplacementExact %}
+                <tr><th>Précision emplacement</th><td>{{ objet.emplacementExact }}</td></tr>
+            {% endif %}
+        </table>
+    </div>
+{% endif %}
+
+{# ========================================================== #}
+{# 2. AUTEUR & DATATION #}
+{# ========================================================== #}
+{% if objet.auteurAtelier or objet.datation or objet.emplacementDatation or objet.typeContenu or objet.bibliographie %}
+    <div class="category">
+        <h2>Auteur & Datation</h2>
+        <table>
+            {% if objet.auteurAtelier %}
+                <tr><th>Auteur / Atelier</th><td>{{ objet.auteurAtelier }}</td></tr>
+            {% endif %}
+
+            {% if objet.datation %}
+                <tr><th>Datation</th><td>{{ objet.datation }}</td></tr>
+            {% endif %}
+
+            {% if objet.emplacementDatation %}
+                <tr><th>Emplacement de la datation</th><td>{{ objet.emplacementDatation }}</td></tr>
+            {% endif %}
+
+            {% if objet.typeContenu %}
+                <tr><th>Type de contenu</th><td>{{ objet.typeContenu }}</td></tr>
+            {% endif %}
+
+            {% if objet.bibliographie %}
+                <tr><th>Bibliographie</th><td>{{ objet.bibliographie|nl2br }}</td></tr>
+            {% endif %}
+        </table>
+    </div>
+{% endif %}
+
+{# ========================================================== #}
+{# 3. DESCRIPTION TECHNIQUE #}
+{# ========================================================== #}
+{% if objet.materiau or objet.technique or objet.dimensions or objet.descriptionVisuel or objet.description %}
+    <div class="category">
+        <h2>Description Technique</h2>
+        <table>
+            {% if objet.materiau %}
+                <tr><th>Matériaux</th><td>{{ objet.materiau }}</td></tr>
+            {% endif %}
+
+            {% if objet.technique %}
+                <tr><th>Techniques</th><td>{{ objet.technique }}</td></tr>
+            {% endif %}
+
+            {% if objet.dimensions %}
+                <tr><th>Dimensions</th><td>{{ objet.dimensions }}</td></tr>
+            {% endif %}
+
+            {% if objet.descriptionVisuel %}
+                <tr><th>Description Visuelle</th><td>{{ objet.descriptionVisuel|nl2br }}</td></tr>
+            {% endif %}
+
+            {% if objet.description %}
+                <tr><th>Description Complète</th><td>{{ objet.description|nl2br }}</td></tr>
+            {% endif %}
+        </table>
+    </div>
+{% endif %}
+
+{# ========================================================== #}
+{# 4. HISTORIQUE & ÉTAT #}
+{# ========================================================== #}
+{% if objet.dateEntree or objet.provenanceStatut or objet.etatGeneral or objet.precisionEtat or objet.dateConstat %}
+    <div class="category">
+        <h2>Historique & État</h2>
+        <table>
+            {% if objet.dateEntree %}
+                <tr><th>Date d'entrée</th><td>{{ objet.dateEntree }}</td></tr>
+            {% endif %}
+
+            {% if objet.provenanceStatut %}
+                <tr><th>Provenance</th><td>{{ objet.provenanceStatut|nl2br }}</td></tr>
+            {% endif %}
+
+            {% if objet.etatGeneral %}
+                <tr><th>État général</th><td>{{ objet.etatGeneral.etat }}</td></tr>
+            {% endif %}
+
+            {% if objet.precisionEtat %}
+                <tr><th>Précision sur l'état</th><td>{{ objet.precisionEtat }}</td></tr>
+            {% endif %}
+
+            {% if objet.dateConstat %}
+                <tr><th>Date du constat</th><td>{{ objet.dateConstat }}</td></tr>
+            {% endif %}
+
+            {% if objet.restauration and objet.restauration != 'inconnu' %}
+                <tr><th>Restauration</th><td>{{ objet.restauration|capitalize }} {% if objet.dateRestauration %}(en {{ objet.dateRestauration }}){% endif %}</td></tr>
+            {% endif %}
+        </table>
+    </div>
+{% endif %}
+
+{# ========================================================== #}
+{# 5. ADMINISTRATION (S'affiche que s'il y a des infos) #}
+{# ========================================================== #}
+{% if objet.codePop or objet.liensPop or (objet.classe and objet.classe != 'inconnu') or (objet.inscrit and objet.inscrit != 'inconnu') or objet.commentaire %}
+    <div class="category">
+        <h2>Administration</h2>
+        <table>
+            {% if objet.codePop %}
+                <tr><th>Code POP</th><td>{{ objet.codePop }}</td></tr>
+            {% endif %}
+
+            {% if objet.liensPop %}
+                <tr><th>Lien POP</th><td><a href="{{ objet.liensPop }}">{{ objet.liensPop }}</a></td></tr>
+            {% endif %}
+
+            {% if objet.classe and objet.classe != 'inconnu' %}
+                <tr><th>Classé au patrimoine</th><td>{{ objet.classe|capitalize }}</td></tr>
+            {% endif %}
+
+            {% if objet.inscrit and objet.inscrit != 'inconnu' %}
+                <tr><th>Inscrit au patrimoine</th><td>{{ objet.inscrit|capitalize }}</td></tr>
+            {% endif %}
+
+            {% if objet.commentaire %}
+                <tr><th>Commentaires internes</th><td>{{ objet.commentaire|nl2br }}</td></tr>
+            {% endif %}
+        </table>
+    </div>
+{% endif %}
+
+</body>
+</html>

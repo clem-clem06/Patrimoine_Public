@@ -1,0 +1,372 @@
+{% extends 'base.html.twig' %}
+
+{% block javascripts %}
+{{ parent() }} {# On garde l'importmap de base #}
+    <script src="{{ asset('js/form_oeuvre.js') }}" defer></script>
+{% endblock %}
+
+{% block title %}Nouvelle Œuvre{% endblock %}
+
+{% block body %}
+    <div class="container my-5" id="new_objet">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                {# En-tête principal #}
+                <div class="card shadow border-0 mb-4">
+                    <div class="card-header bg-success text-white p-3 d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0 fs-4"><i class="bi bi-plus-circle"></i> Ajouter une nouvelle œuvre</h3>
+                        <span class="badge bg-light text-success">Mode Création</span>
+                    </div>
+
+                    <div class="card-body p-4">
+                        {{ form_start(form) }}
+
+                        {# ================================================================= #}
+                        {# 1. IDENTIFICATION & LOCALISATION #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-3"><i class="bi bi-geo-alt"></i> Identification & Localisation</h5>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="alert alert-info py-2 small mb-2">
+                                    <i class="bi bi-info-circle-fill"></i> Le Numéro d'Inventaire sera généré automatiquement.
+                                </div>
+                                {{ form_row(form.type, {'attr': {'class': 'form-select form-select'}}) }}
+                            </div>
+                            <div class="col-md-6 pt-md-4">
+                                {{ form_row(form.localisation, {'attr': {'class': 'form-select'}}) }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                {{ form_row(form.emplacementExact, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Bureau du Maire, Mur Nord...'}}) }}
+                                {# DATALIST EMPLACEMENTS #}
+                                <datalist id="list_emplacements">
+                                    {% for item in l_empl %}<option value="{{ item }}">{% endfor %}
+                                </datalist>
+                            </div>
+                        </div>
+
+                        {# ================================================================= #}
+                        {# 2. AUTEUR & DATATION #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-3 mt-4"><i class="bi bi-calendar-event"></i> Auteur & Datation</h5>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form_row(form.auteurAtelier, {'attr': {'class': 'form-control'}}) }}
+                                <datalist id="list_auteurs">
+                                    {% for item in l_auteurs %}<option value="{{ item }}">{% endfor %}
+                                </datalist>
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.datation, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                {{ form_row(form.emplacementDatation, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.typeContenu, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form_row(form.bibliographie, {'attr': {'class': 'form-control', 'rows': 2}}) }}
+                        </div>
+
+                        {# ================================================================= #}
+                        {# 3. DESCRIPTION TECHNIQUE #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-3 mt-4"><i class="bi bi-tools"></i> Description Technique</h5>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                {{ form_row(form.materiau, {'attr': {'class': 'form-control'}}) }}
+                                <datalist id="list_materiaux">
+                                    {% for item in l_mat %}<option value="{{ item }}">{% endfor %}
+                                </datalist>
+                            </div>
+                            <div class="col-md-4">
+                                {{ form_row(form.technique, {'attr': {'class': 'form-control'}}) }}
+                                <datalist id="list_techniques">
+                                    {% for item in l_tech %}<option value="{{ item }}">{% endfor %}
+                                </datalist>
+                            </div>
+                            <div class="col-md-4">
+                                {{ form_row(form.dimensions, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                {{ form_row(form.descriptionVisuel, {'attr': {'class': 'form-control', 'rows': 4}}) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.description, {'attr': {'class': 'form-control', 'rows': 4}}) }}
+                            </div>
+                        </div>
+
+                        {# ================================================================= #}
+                        {# 4. IMAGES #}
+                        {# ================================================================= #}
+
+                        <div class="bg-light p-4 rounded mb-4 border border-success border-opacity-25">
+                            <h5 class="text-success mb-3"><i class="bi bi-images"></i> Photos de l'œuvre</h5>
+
+                            <div class="alert alert-light border small text-muted">
+                                <i class="bi bi-info-circle"></i> Vous pouvez ajouter des photos une par une ou en sélectionner plusieurs d'un coup.
+                            </div>
+                            {# Ce div va contenir tous les champs fichiers ajoutés #}
+                            {# data-prototype est la clé : c'est le modèle HTML généré par Symfony #}
+                            <div id="images-list"
+                                 data-prototype="{{ form_widget(form.imageFiles.vars.prototype)|e('html_attr') }}">
+
+                                {# Affiche les champs s'il y en a déjà (ex: erreur de validation) #}
+                                {% for imageField in form.imageFiles %}
+                                    <div class="input-group mb-2">
+                                        {{ form_widget(imageField) }}
+                                        <button type="button" class="btn btn-outline-danger remove-image" style="font-weight: bold; font-size: 1.2rem; line-height: 1;">&times;</button>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="d-flex gap-2 mt-3">
+
+                                {# BOUTON 1 : Le bouton "+" #}
+                                <button type="button" class="btn btn-success btn-sm mt-2" id="add-image-btn">
+                                    <i class="bi bi-plus-lg"></i> Ajouter une photo
+                                </button>
+                                {# BOUTON 2 : Ajouter en masse (Magique) #}
+                                <label for="mass-upload-input" class="btn btn-success btn-sm mt-2">
+                                    <i class="bi bi-images"></i> Sélectionner plusieurs photos
+                                </label>
+                            </div>
+
+                            {# INPUT CACHÉ pour la sélection multiple #}
+                            <input type="file" id="mass-upload-input" multiple style="display: none;" accept="image/*">
+
+                            <div class="form-text mt-2">
+                                <i class="bi bi-info-circle"></i>Elles seront renommées automatiquement (ex: P12.jpg, P12.2.jpg).
+                            </div>
+
+                            {# Affichage des erreurs globales du champ #}
+                            <div class="text-danger small mt-2">
+                                {{ form_errors(form.imageFiles) }}
+                            </div>
+                        </div>
+
+                        {# ================================================================= #}
+                        {# 5. HISTORIQUE & STATUT #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-3 mt-4"><i class="bi bi-tools"></i> Historique & Statut</h5>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                {{ form_row(form.dateEntree, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                            <div class="col-md-8">
+                                {{ form_row(form.provenanceStatut, {'attr': {'class': 'form-control', 'rows': 1}}) }}
+                            </div>
+                        </div>
+
+                        {# ================================================================= #}
+                        {# 6. ÉTAT & RESTAURATION #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-3 mt-4"><i class="bi bi-tools"></i> État & Restauration</h5>
+
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                {{ form_row(form.etatGeneral, {'attr': {'class': 'form-select'}}) }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form_row(form.dateConstat, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form_row(form.precisionEtat, {'attr': {'class': 'form-control', 'rows': 1}}) }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-4 bg-light p-2 mx-1 rounded">
+                            <div class="col-md-4">
+                                {{ form_row(form.restauration, {'attr': {'class': 'form-select'}}) }}
+                            </div>
+                            <div class="col-md-8">
+                                {{ form_row(form.dateRestauration, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                        </div>
+
+                        {# ================================================================= #}
+                        {# 7. ADMINISTRATION (POP / CLASSEMENT) #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-3 mt-4"><i class="bi bi-tools"></i> Administration</h5>
+
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form_row(form.codePop, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.liensPop, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                        </div>
+
+                        {# BLOC BOUTONS : CLASSÉ & INSCRIT #}
+                        <div class="row mb-4">
+                            {# Colonne Classé #}
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold mb-2">Classé au patrimoine ?</label>
+                                <div class="d-flex gap-2">
+                                    {% for child in form.classe %}
+                                        <input type="radio" class="btn-check" name="{{ child.vars.full_name }}" id="{{ child.vars.id }}" value="{{ child.vars.value }}" {% if child.vars.checked %}checked{% endif %}>
+
+                                        {# Logique des couleurs : Oui=Vert, Non=Rouge, Inconnu=Gris #}
+                                        <label class="btn {% if child.vars.value == 'oui' %}btn-outline-success{% elseif child.vars.value == 'non' %}btn-outline-danger{% else %}btn-outline-secondary{% endif %} flex-fill" for="{{ child.vars.id }}">
+
+                                            {# On ajoute des petites icônes pour faire joli #}
+                                            {% if child.vars.value == 'oui' %}<i class="bi bi-check-lg"></i>{% endif %}
+                                            {% if child.vars.value == 'non' %}<i class="bi bi-x-lg"></i>{% endif %}
+                                            {{ child.vars.label }}
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            {# Colonne Inscrit #}
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold mb-2">Inscrit au patrimoine ?</label>
+                                <div class="d-flex gap-2">
+                                    {% for child in form.inscrit %}
+                                        <input type="radio" class="btn-check" name="{{ child.vars.full_name }}" id="{{ child.vars.id }}" value="{{ child.vars.value }}" {% if child.vars.checked %}checked{% endif %}>
+
+                                        {# Logique des couleurs : Oui=Vert, Non=Rouge, Inconnu=Gris #}
+                                        <label class="btn {% if child.vars.value == 'oui' %}btn-outline-success{% elseif child.vars.value == 'non' %}btn-outline-danger{% else %}btn-outline-secondary{% endif %} flex-fill" for="{{ child.vars.id }}">
+
+                                            {% if child.vars.value == 'oui' %}<i class="bi bi-check-lg"></i>{% endif %}
+                                            {% if child.vars.value == 'non' %}<i class="bi bi-x-lg"></i>{% endif %}
+                                            {{ child.vars.label }}
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {# BLOC SUPPRIMER / CORBEILLE #}
+                        <div class="card border-danger mb-4">
+                            <div class="card-body bg-danger bg-opacity-10 text-center">
+                                <p class="mb-2 fw-bold text-danger">Voulez-vous mettre cet objet à la corbeille ?</p>
+                                <div class="d-flex justify-content-center gap-3">
+                                    {% for child in form.supprimer %}
+                                        <input type="radio" class="btn-check" name="{{ child.vars.full_name }}" id="{{ child.vars.id }}" value="{{ child.vars.value }}" {% if child.vars.checked %}checked{% endif %}>
+
+                                        {# Si 'oui' (Supprimer) -> Rouge. Si 'non' -> Vert #}
+                                        <label class="btn btn-lg {% if child.vars.value == 'oui' %}btn-outline-danger{% else %}btn-outline-success{% endif %} px-5 py-2" for="{{ child.vars.id }}">
+                                            {% if child.vars.value == 'oui' %}
+                                                <i class="bi bi-trash-fill"></i> OUI, SUPPRIMER
+                                            {% else %}
+                                                <i class="bi bi-check-circle-fill"></i> NON, GARDER
+                                            {% endif %}
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ================================================================= #}
+                        {# 8. GESTION DES PRÊTS #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-3 mt-4">
+                            <i class="bi bi-arrow-left-right"></i> Mouvements & Prêts
+                        </h5>
+
+                        <div class="card border-success border-opacity-25 bg-light mb-4">
+                            <div class="card-body">
+
+                                {# La case à cocher principale #}
+                                <div class="form-check form-switch mb-3">
+                                    {{ form_widget(form.isPret, {'attr': {'class': 'form-check-input js-pret-toggle', 'role': 'switch'}}) }}
+                                    <label class="form-check-label fw-bold text-success" for="{{ form.isPret.vars.id }}">
+                                        <i class="bi bi-archive"></i> Cette œuvre fait l'objet d'un prêt ou d'un dépôt ?
+                                    </label>
+                                </div>
+
+                                {# Le bloc qui s'affiche seulement si coché #}
+                                <div id="pret-fields" style="display: none; border-top: 1px dashed #198754; padding-top: 15px;">
+                                    <div class="row">
+
+                                        {# COLONNE GAUCHE (Large) : Sens et Organisme #}
+                                        <div class="col-md-8">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    {{ form_label(form.pretSens) }}
+                                                    {{ form_widget(form.pretSens) }}
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    {{ form_label(form.pretOrganisme) }}
+                                                    {{ form_widget(form.pretOrganisme) }}
+                                                    <div class="form-text small">Nom du musée ou du prêteur.</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {# COLONNE DROITE (Plus étroite) : Les Dates empilées #}
+                                        <div class="col-md-4 border-start border-success border-opacity-10">
+                                            {# Date Début (En haut) #}
+                                            <div class="mb-3">
+                                                {{ form_label(form.pretDate) }}
+                                                {{ form_widget(form.pretDate) }}
+                                            </div>
+
+                                            {# Date Retour (En dessous) #}
+                                            <div class="mb-0">
+                                                {{ form_label(form.pretDateRetour) }}
+                                                {{ form_widget(form.pretDateRetour) }}
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        {# ================================================================= #}
+                        {# 9. VALIDATION et COMMENTAIRE #}
+                        {# ================================================================= #}
+
+                        {# COMMENTAIRE#}
+                        <div class="mb-4">
+                            {{ form_row(form.commentaire, {'attr': {'class': 'form-control', 'rows': 3}}) }}
+                        </div>
+
+                        {# BOUTONS #}
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-success btn-lg py-3 shadow">
+                                <i class="bi bi-check-circle-fill"></i> CRÉER L'ŒUVRE
+                            </button>
+                            <a href="{{ path('app_collection') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Annuler et Retourner à l'inventaire
+                            </a>
+                        </div>
+
+                        {# Important : On dit à Symfony qu'on a déjà affiché ces boutons manuellement pour qu'il ne les recrée pas en cachette #}
+                        {% do form.classe.setRendered() %}
+                        {% do form.inscrit.setRendered() %}
+                        {% do form.supprimer.setRendered() %}
+
+                        <div class="d-none">
+                            {{ form_rest(form) }}
+                        </div>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

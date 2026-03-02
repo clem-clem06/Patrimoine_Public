@@ -1,0 +1,449 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fiche : {{ objet.numeroInventaire }}{% endblock %}
+
+{% block body %}
+    <div class="container my-5" id="show-css">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                {# --- EN-TÊTE PRINCIPAL --- #}
+                <div class="card shadow-lg border-0 mb-5">
+                    <div class="card-header bg-success text-white p-4 d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-file-earmark-text fs-3"></i>
+                            <h3 class="mb-0 fs-4 fw-bold">Fiche d'Inventaire</h3>
+                        </div>
+                        <div>
+                            <span class="badge bg-light text-success fs-5 px-3 py-2 border border-success">{{ objet.numeroInventaire }}</span>
+                        </div>
+                    </div>
+
+                    {# BOUTONS DE HAUT DE PAGE #}
+                    <div class="d-flex justify-content-between pt-4 px-4 pb-2">
+                        <a href="{{ path('app_collection') }}" class="btn btn-outline-success">
+                            <i class="bi bi-arrow-left"></i> Retour à la liste
+                        </a>
+
+                        <div>
+                            {# BOUTON PDF #}
+                            <a href="{{ path('app_objet_pdf', {'id': objet.id}) }}" class="btn btn-info shadow-sm me-2">
+                                <i class="bi bi-file-earmark-pdf-fill"></i> Télécharger en PDF
+                            </a>
+
+                            {% if is_granted('ROLE_MODERATEUR') %}
+                            <a href="{{ path('app_collection_historique', {'id': objet.id}) }}" class="btn btn-secondary">
+                                    <i class="fas fa-history"></i> Voir l'historique des modifications
+                                </a>
+                            {% endif %}
+
+                            {% if is_granted('ROLE_MODERATEUR') %}
+                                <a href="{{ path('app_objet_edit',{'id':objet.id}) }}" class="btn btn-warning shadow-sm">
+                                    <i class="bi bi-pencil-square"></i> Modifier la fiche
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card-body p-5">
+
+                        {# ================================================================= #}
+                        {# 0. VISUEL (Carrousel) #}
+                        {# ================================================================= #}
+                        {% if objet.liensPhoto %}
+                            <div class="row justify-content-center mb-5">
+                                <div class="col-md-10 col-lg-8">
+                                    <div class="card shadow border-0 bg-light">
+                                        <div class="card-body p-2 text-center">
+                                            {% set photos = objet.liensPhoto|split(',') %}
+                                            {% if photos|length > 1 %}
+                                                {# CARROUSEL #}
+                                                <div id="carouselShow" class="carousel slide" data-bs-ride="false">
+                                                    <div class="carousel-inner rounded">
+                                                        {% for photo in photos %}
+
+                                                            {# --- VÉRIFICATION DE L'EXTENSION --- #}
+                                                            {% set nom_photo = photo|trim %}
+                                                            {% if '.' not in nom_photo %}
+                                                                {% set nom_photo = nom_photo ~ '.jpg' %}
+                                                            {% endif %}
+
+                                                            <div class="carousel-item {% if loop.first %}active{% endif %}">
+                                                                <img src="{{ asset('uploads/' ~ nom_photo) }}" class="d-block w-100 max-height-500 object-fit" alt="Oeuvre {{ objet.numeroInventaire }}">
+                                                            </div>
+                                                        {% endfor %}
+                                                    </div>
+                                                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselShow" data-bs-slide="prev">
+                                                        <span class="carousel-control-prev-icon bg-dark rounded-circle" aria-hidden="true"></span>
+                                                    </button>
+                                                    <button class="carousel-control-next" type="button" data-bs-target="#carouselShow" data-bs-slide="next">
+                                                        <span class="carousel-control-next-icon bg-dark rounded-circle" aria-hidden="true"></span>
+                                                    </button>
+                                                </div>
+                                            {% else %}
+                                                {# UNE SEULE IMAGE #}
+
+                                                {# --- VÉRIFICATION DE L'EXTENSION --- #}
+                                                {% set nom_photo = photos[0]|trim %}
+                                                {% if '.' not in nom_photo %}
+                                                    {% set nom_photo = nom_photo ~ '.jpg' %}
+                                                {% endif %}
+
+                                                <img src="{{ asset('uploads/' ~ nom_photo) }}" class="img-fluid rounded max-height-500" alt="Oeuvre {{ objet.numeroInventaire }}">
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {# NOTE : Description visuelle déplacée plus bas #}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {# ================================================================= #}
+                        {# 1. IDENTIFICATION & LOCALISATION #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-4 fw-bold"><i class="bi bi-geo-alt"></i> Identification & Localisation</h5>
+
+                        <div class="row mb-4 justify-content-center">
+                            <div class="col-md-6 mb-3">
+                                <div class="h-100">
+                                    <label class="small text-muted fw-bold d-block text-center mb-1">Type d'objet</label>
+                                    <div class="p-3 bg-light rounded border text-center fs-5">{{ objet.type.type ?? 'Non renseigné' }}</div>
+                                </div>
+                            </div>
+                            {% if objet.localisation %}
+                            <div class="col-md-6 mb-3">
+                                <div class="h-100">
+                                    <label class="small text-muted fw-bold d-block text-center mb-1">Lieu de conservation</label>
+                                    <div class="p-3 bg-light rounded border text-center fs-5">{{ objet.localisation.nom ?? 'Inconnu' }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if objet.emplacementExact %}
+                            <div class="row mb-5 justify-content-center">
+                                <div class="col-md-10">
+                                    <label class="small text-muted fw-bold d-block text-center mb-1">Emplacement Exact</label>
+                                    <div class="p-3 bg-light rounded border text-center"><i class="bi bi-pin-map-fill text-danger me-2"></i>{{ objet.emplacementExact }}</div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {# ================================================================= #}
+                        {# 2. AUTEUR & DATATION #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-4 mt-5 fw-bold"><i class="bi bi-calendar-event"></i> Auteur & Datation</h5>
+
+                        <div class="row mb-4 justify-content-center">
+                            <div class="col-md-6 mb-3">
+                                <label class="small text-muted fw-bold d-block text-center mb-1">Auteur / Atelier</label>
+                                <div class="p-3 bg-light rounded border text-center">{{ objet.auteurAtelier ?? 'Anonyme / Inconnu' }}</div>
+                            </div>
+                            {% if objet.datation %}
+                            <div class="col-md-6 mb-3">
+                                <label class="small text-muted fw-bold d-block text-center mb-1">Datation</label>
+                                <div class="p-3 bg-light rounded border text-center">{{ objet.datation ?? 'Non daté' }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if objet.emplacementDatation or objet.typeContenu %}
+                            <div class="row mb-4 justify-content-center">
+                                {% if objet.emplacementDatation %}
+                                    <div class="col-md-6 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Emplacement de la datation</label>
+                                        <div class="p-2 bg-light rounded border text-center small">{{ objet.emplacementDatation }}</div>
+                                    </div>
+                                {% endif %}
+
+                                {% if objet.typeContenu %}
+                                    <div class="col-md-6 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Type de contenu</label>
+                                        <div class="p-2 bg-light rounded border text-center small">{{ objet.typeContenu }}</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if objet.bibliographie %}
+                            <div class="mb-5">
+                                <label class="small text-muted fw-bold d-block text-center mb-1">Bibliographie</label>
+                                <div class="p-3 bg-light rounded border text-center fst-italic">{{ objet.bibliographie }}</div>
+                            </div>
+                        {% endif %}
+
+
+                        {# ================================================================= #}
+                        {# 3. DESCRIPTION TECHNIQUE #}
+                        {# ================================================================= #}
+                        {% if objet.descriptionVisuel or objet.materiau or objet.technique or objet.dimensions or objet.description %}
+                            <h5 class="text-success border-bottom pb-2 mb-4 mt-5 fw-bold"><i class="bi bi-tools"></i> Description Technique</h5>
+
+                            {# --- NOUVEL EMPLACEMENT DESCRIPTION VISUELLE --- #}
+                            {% if objet.descriptionVisuel %}
+                                <div class="row justify-content-center mb-4">
+                                    <div class="col-12">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Description Visuelle</label>
+                                        <div class="p-3 bg-white rounded border border-success border-opacity-25 text-center text-dark fst-italic">
+                                            <i class="bi bi-eye me-2"></i>{{ objet.descriptionVisuel }}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div class="row mb-4 justify-content-center">
+                                {% if objet.materiau %}
+                                    <div class="col-md-4 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Matériau</label>
+                                        <div class="p-3 bg-light rounded border text-center h-100 d-flex align-items-center justify-content-center">{{ objet.materiau }}</div>
+                                    </div>
+                                {% endif %}
+                                {% if objet.technique %}
+                                    <div class="col-md-4 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Technique</label>
+                                        <div class="p-3 bg-light rounded border text-center h-100 d-flex align-items-center justify-content-center">{{ objet.technique }}</div>
+                                    </div>
+                                {% endif %}
+                                {% if objet.dimensions %}
+                                    <div class="col-md-4 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Dimensions</label>
+                                        <div class="p-3 bg-light rounded border text-center h-100 d-flex align-items-center justify-content-center">{{ objet.dimensions }}</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {% if objet.description %}
+                                <div class="row mb-5 justify-content-center">
+                                    <div class="col-md-12">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Description complète</label>
+                                        <div class="p-4 bg-light rounded border">{{ objet.description|nl2br }}</div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+
+                        {# ================================================================= #}
+                        {# 5. HISTORIQUE & STATUT #}
+                        {# ================================================================= #}
+                        {% if objet.dateEntree or objet.provenanceStatut %}
+                            <h5 class="text-success border-bottom pb-2 mb-4 mt-5 fw-bold"><i class="bi bi-clock-history"></i> Historique & Statut</h5>
+
+                            <div class="row mb-5 justify-content-center">
+                                {% if objet.dateEntree %}
+                                    <div class="col-md-4 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Date d'entrée</label>
+                                        <div class="p-3 bg-light rounded border text-center">{{ objet.dateEntree }}</div>
+                                    </div>
+                                {% endif %}
+
+                                {% if objet.provenanceStatut %}
+                                    <div class="col-md-8 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Provenance / Statut juridique</label>
+                                        <div class="p-3 bg-light rounded border text-center">{{ objet.provenanceStatut }}</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+
+                        {# ================================================================= #}
+                        {# 6. ÉTAT & RESTAURATION #}
+                        {# ================================================================= #}
+                        {% if objet.etatGeneral or objet.dateConstat or objet.precisionEtat or objet.restauration %}
+                            <h5 class="text-success border-bottom pb-2 mb-4 mt-5 fw-bold"><i class="bi bi-bandaid"></i> État & Restauration</h5>
+
+                            <div class="row justify-content-center mb-4 align-items-stretch">
+
+                                {# --- 1. ÉTAT GÉNÉRAL --- #}
+                                {% if objet.etatGeneral %}
+                                    <div class="col-md-6 col-lg-3 mb-3">
+                                        <div class="h-100">
+                                            <label class="small text-muted fw-bold d-block text-center mb-1">État Général</label>
+                                            <div class="p-3 bg-light rounded border text-center fw-bold fs-5 h-100 d-flex align-items-center justify-content-center
+                                        {% if objet.etatGeneral.etat == 'Bon' %}text-success{% elseif objet.etatGeneral.etat == 'Mauvais' %}text-danger{% else %}text-warning{% endif %}">
+                                                {{ objet.etatGeneral.etat }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {# --- 2. DATE CONSTAT --- #}
+                                {% if objet.dateConstat %}
+                                    <div class="col-md-6 col-lg-3 mb-3">
+                                        <div class="h-100">
+                                            <label class="small text-muted fw-bold d-block text-center mb-1">Date du constat</label>
+                                            <div class="p-3 bg-light rounded border text-center h-100 d-flex align-items-center justify-content-center">{{ objet.dateConstat }}</div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {# --- 3. PRÉCISION --- #}
+                                {% if objet.precisionEtat %}
+                                    <div class="col-md-6 col-lg-3 mb-3">
+                                        <div class="h-100">
+                                            <label class="small text-muted fw-bold d-block text-center mb-1">Précision État</label>
+                                            <div class="p-3 bg-light rounded border text-center h-100 d-flex align-items-center justify-content-center small">{{ objet.precisionEtat }}</div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {# --- 4. RESTAURATION (Modifié) --- #}
+                                {% if objet.restauration or objet.dateRestauration %}
+                                    <div class="col-md-6 col-lg-3 mb-3">
+                                        <div class="h-100">
+                                            {# Titre AU-DESSUS de la case #}
+                                            <label class="small text-muted fw-bold d-block text-center mb-1">Restauré</label>
+
+                                            {# La case #}
+                                            <div class="p-3 bg-white rounded border border-success border-opacity-25 text-center h-100 d-flex flex-column justify-content-center">
+
+                                                <div class="fw-bold fs-5 text-dark">{{ objet.restauration ?? 'Non renseigné' }}</div>
+
+                                                {% if objet.dateRestauration %}
+                                                    <div class="small text-muted mt-1 border-top pt-1 border-success border-opacity-10">
+                                                        {{ objet.dateRestauration }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                            </div>
+                        {% endif %}
+
+
+                        {# ================================================================= #}
+                        {# 7. ADMINISTRATION (POP / CLASSEMENT) #}
+                        {# ================================================================= #}
+                        <h5 class="text-success border-bottom pb-2 mb-4 mt-5 fw-bold"><i class="bi bi-building"></i> Administration</h5>
+
+                        {% if objet.codePop or objet.liensPop %}
+                            <div class="row mb-4 justify-content-center">
+                                {% if objet.codePop %}
+                                    <div class="col-md-6 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Code POP</label>
+                                        <div class="p-3 bg-light rounded border text-center">{{ objet.codePop }}</div>
+                                    </div>
+                                {% endif %}
+                                {% if objet.liensPop %}
+                                    <div class="col-md-6 mb-3">
+                                        <label class="small text-muted fw-bold d-block text-center mb-1">Lien POP</label>
+                                        <div class="p-3 bg-light rounded border text-center">
+
+                                            {# On enlève les espaces autour du lien #}
+                                            {% set url_pop = objet.liensPop|trim %}
+
+                                            {# S'il n'y a pas de '://' dans le texte, on force le https:// #}
+                                            {% if '://' not in url_pop %}
+                                                {% set url_pop = 'https://' ~ url_pop %}
+                                            {% endif %}
+
+                                            {# On met notre lien réparé dans le href, mais on affiche le texte original #}
+                                            <a href="{{ url_pop }}" target="_blank" class="text-decoration-none text-primary">
+                                                <i class="bi bi-link-45deg"></i> {{ objet.liensPop }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        <div class="row mb-5 justify-content-center">
+                            <div class="col-md-6 mb-3">
+                                <label class="small text-muted fw-bold d-block text-center mb-1">Classé au patrimoine</label>
+                                <div class="text-center">
+                                    {% if objet.classe == 'oui' %}
+                                        <span class="badge bg-success fs-6 py-2 px-3"><i class="bi bi-check-lg"></i> Oui</span>
+                                        {% elseif objet.classe == 'non' %}
+                                            <span class="badge bg-danger fs-6 py-2 px-3">Non</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary fs-6 py-2 px-3">Inconnu</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="small text-muted fw-bold d-block text-center mb-1">Inscrit au patrimoine</label>
+                                <div class="text-center">
+                                    {% if objet.inscrit == 'oui' %}
+                                        <span class="badge bg-success fs-6 py-2 px-3"><i class="bi bi-check-lg"></i> Oui</span>
+                                    {% elseif objet.inscrit == 'non' %}
+                                        <span class="badge bg-danger fs-6 py-2 px-3">Non</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary fs-6 py-2 px-3">Inconnu</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {# STATUT CORBEILLE #}
+                        {% if objet.supprimer == 'oui' %}
+                            <div class="alert alert-danger text-center fw-bold shadow-sm mb-5">
+                                <i class="bi bi-trash-fill fs-4 me-2"></i> CET OBJET EST DANS LA CORBEILLE
+                            </div>
+                        {% endif %}
+
+                        {# ================================================================= #}
+                        {# 8. ZONE PRÊTS & MOUVEMENTS #}
+                        {# ================================================================= #}
+                        {% if prets is defined and prets is not empty %}
+                            <div class="card border-success mb-5 shadow">
+                                <div class="card-header bg-success text-dark fw-bold p-3">
+                                    <i class="bi bi-arrow-left-right me-2"></i> MOUVEMENTS EN COURS
+                                </div>
+                                <div class="card-body bg-success bg-opacity-10">
+                                    {% for pret in prets %}
+                                        <div class="row  justify-content-center align-items-center {% if not loop.last %}border-bottom border-warning border-opacity-25 pb-3 mb-3{% endif %}">
+                                            <div class="col-md-2 text-center">
+                                                {% if pret.sens == 'sortant' %}
+                                                    <span class="badge bg-danger p-2 shadow-sm"><i class="bi bi-box-arrow-right"></i> SORTANT</span>
+                                                {% else %}
+                                                    <span class="badge bg-primary p-2 shadow-sm"><i class="bi bi-box-arrow-in-left"></i> ENTRANT</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-6 text-center text-md-start">
+                                                <h6 class="mb-1 fw-bold fs-5">{{ pret.organisme }}</h6>
+                                                <small class="text-muted">
+                                                    Statut :
+                                                    {% if pret.statut == 'en_cours' %}
+                                                        <span class="text-warning fw-bold">En cours</span>
+                                                    {% elseif pret.statut == 'rendu' %}
+                                                        <span class="text-success fw-bold">Terminé</span>
+                                                    {% else %}
+                                                        <span class="text-secondary">Annulé</span>
+                                                    {% endif %}
+                                                </small>
+                                            </div>
+                                            <div class="col-md-4 text-center text-md-end border-start border-warning border-opacity-25 ps-3">
+                                                <div class="small">Du : <strong>{{ pret.datePret|date('d/m/Y') }}</strong></div>
+                                                <div class="small">Au : <strong>{{ pret.dateRetour|date('d/m/Y') }}</strong></div>
+
+                                                {% if date(pret.dateRetour) < date() and pret.statut == 'en_cours' %}
+                                                    <div class="badge bg-danger mt-2 animate__animated animate__pulse animate__infinite">
+                                                        <i class="bi bi-exclamation-triangle"></i> RETARD
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {# ================================================================= #}
+                        {# 9. COMMENTAIRE FINAL #}
+                        {# ================================================================= #}
+                        {% if objet.commentaire %}
+                            <h5 class="text-success border-bottom pb-2 mb-4 mt-5 fw-bold"><i class="bi bi-chat-left-text"></i> Commentaire</h5>
+                            <div class="p-4 bg-light rounded border border-success border-opacity-25 shadow-sm fst-italic">
+                                {{ objet.commentaire|nl2br }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

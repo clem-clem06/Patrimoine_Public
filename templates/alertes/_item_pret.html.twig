@@ -1,0 +1,51 @@
+{% set today = date() %}
+{# On compare la date de retour prévue avec aujourd'hui #}
+{% set diff = date(pret.dateRetour).diff(today) %}
+{# Si la date de retour est passée #}
+{% set is_late = date(pret.dateRetour) < today %}
+
+<div class="list-group-item d-flex align-items-center gap-3" id="alerte">
+
+    {# --- GESTION DE L'IMAGE (Juste la 1ère) --- #}
+    <div class="alerte-image bg-light rounded d-flex align-items-center justify-content-center overflow-hidden border">
+        {% if pret.objet.liensPhoto %}
+            {# 1. On coupe la chaîne "img1.jpg, img2.jpg" pour en faire un tableau #}
+            {% set photos = pret.objet.liensPhoto|split(',') %}
+
+            {# 2. On prend la première (index 0) et on enlève les espaces inutiles (trim) #}
+            {% set premierePhoto = photos[0]|trim %}
+
+            {# 3. On affiche l'image (Dossier 'images/' comme dans ton snippet) #}
+            <img src="{{ asset('images/' ~ premierePhoto) }}"
+                 alt=""
+                 class="alerte-image-affiche">
+        {% else %}
+            {# Pas d'image : on met une icône #}
+            <i class="bi bi-image text-muted fs-4"></i>
+        {% endif %}
+    </div>
+
+    {# --- INFOS DU PRÊT --- #}
+    <div class="flex-grow-1">
+        <h6 class="mb-1 fw-bold">
+            {# Lien vers la fiche de l'objet #}
+            <a href="{{ path('app_collection_show', {'id': pret.objet.id}) }}" class="text-decoration-none text-dark">
+                {{ pret.objet.numeroInventaire }}
+            </a>
+        </h6>
+
+        <p class="mb-1 small text-muted">
+            <i class="bi bi-building me-1"></i> {{ pret.organisme }}
+        </p>
+
+        {# --- DATE ET COULEUR --- #}
+        <div class="fw-bold small {{ is_late ? 'text-danger' : 'text-warning' }}">
+            {% if is_late %}
+                <i class="bi bi-exclamation-circle-fill me-1"></i> Retard de {{ diff.days }} jours !
+            {% else %}
+                <i class="bi bi-hourglass-split me-1"></i> Expire dans {{ diff.days }} jours
+            {% endif %}
+            ({{ pret.dateRetour|date('d/m/Y') }})
+        </div>
+    </div>
+</div>

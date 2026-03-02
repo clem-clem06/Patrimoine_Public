@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation - Application Patrimoine</title>
+    <style>
+        :root {
+            --primary: #198754; /* Vert Bootstrap */
+            --secondary: #6c757d;
+            --dark: #212529;
+            --light: #f8f9fa;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 { color: var(--primary); border-bottom: 3px solid var(--primary); padding-bottom: 10px; font-size: 2.5em; }
+        h2 { color: var(--dark); border-bottom: 2px solid #e9ecef; margin-top: 40px; padding-bottom: 10px; }
+        h3 { color: var(--primary); margin-top: 25px; }
+        p, li { font-size: 1.1em; }
+        ul { margin-bottom: 20px; }
+        .badge {
+            display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold; color: white;
+        }
+        .bg-admin { background-color: #dc3545; }
+        .bg-modo { background-color: #0dcaf0; color: #000; }
+        .bg-user { background-color: #6c757d; }
+        .bg-tech { background-color: #212529; }
+        .alert {
+            background-color: #fff3cd; color: #856404; padding: 15px; border-left: 5px solid #ffeeba; margin: 20px 0; border-radius: 4px;
+        }
+        .code-block {
+            background-color: #272822; color: #f8f8f2; padding: 15px; border-radius: 5px; font-family: 'Courier New', Courier, monospace; overflow-x: auto;
+        }
+        .toc { background: var(--light); padding: 20px; border-radius: 8px; margin-bottom: 40px; border: 1px solid #dee2e6; }
+        .toc ul { list-style-type: none; padding-left: 0; }
+        .toc li { margin-bottom: 10px; }
+        .toc a { text-decoration: none; color: var(--primary); font-weight: bold; }
+        .toc a:hover { text-decoration: underline; }
+        footer { margin-top: 50px; text-align: center; color: var(--secondary); font-size: 0.9em; border-top: 1px solid #e9ecef; padding-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: middle; margin-right: 15px;"><path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"/><path d="M3 5.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zM3 8a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 8zm0 2.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5z"/></svg>Documentation : Gestion du Patrimoine</h1>
+    <p><strong>Projet :</strong> Inventaire des œuvres de la Ville de La Flèche<br>
+        <strong>Technologie :</strong> Symfony (PHP 8.4) / MySQL / Serveur WAMP Apache<br>
+        <strong>Mise à jour :</strong> Février 2026</p>
+
+    <div class="toc">
+        <h3>Sommaire</h3>
+        <ul>
+            <li><a href="#part1">PARTIE 1 : Guide Utilisateur (Pour les équipes du musée)</a></li>
+            <li><a href="#part2">PARTIE 2 : Guide Technique (Pour le service Informatique / Serveur)</a></li>
+        </ul>
+    </div>
+
+    <h2 id="part1">PARTIE 1 : Guide Utilisateur</h2>
+    <p>Cette section explique comment utiliser l'application au quotidien pour gérer l'inventaire des œuvres d'art.</p>
+
+    <h3>1. Les Rôles et Permissions</h3>
+    <p>Il existe 3 niveaux d'accès dans l'application :</p>
+    <ul>
+        <li><span class="badge bg-user">Utilisateur (Visiteur)</span> : Peut consulter l'inventaire, faire des recherches et exporter des PDF. Ne peut rien modifier.</li>
+        <li><span class="badge bg-modo">Modérateur (Gestionnaire)</span> : Peut créer de nouvelles œuvres, modifier des fiches, ajouter des photos, gérer les prêts et voir l'historique des modifications. Peut mettre une fiche "à la corbeille".</li>
+        <li><span class="badge bg-admin">Administrateur</span> : Possède tous les droits. C'est le seul à posséder le bouton rouge "DÉTRUIRE", qui efface définitivement une fiche et ses photos du serveur.</li>
+    </ul>
+
+    <h3>2. Le Moteur de Recherche</h3>
+    <p>La page d'accueil présente la liste complète des œuvres. Le moteur de recherche (en haut) est <strong>dynamique</strong> : les résultats s'affichent automatiquement à chaque fois que vous tapez ou sélectionnez un filtre, sans avoir besoin de cliquer sur un bouton "Chercher". Vous pouvez combiner plusieurs filtres (ex: "Peinture" + "Auteur: Monet").</p>
+
+    <h3>3. Création et Numérotation Automatique</h3>
+    <p>Lors de la création d'une œuvre (bouton "+"), <strong>le numéro d'inventaire se génère tout seul</strong>. Il se base sur le "Type" sélectionné (qui possède un préfixe, ex: "P" pour Peinture). Le système cherche le dernier numéro utilisé et ajoute +1 (ex: P12, puis P13). Les photos ajoutées sont automatiquement renommées de manière propre (ex: P13.jpg, P13.2.jpg) pour éviter les noms de fichiers chaotiques.</p>
+
+    <h3>4. Gestion des Prêts et Alertes</h3>
+    <p>Dans chaque fiche, une section "Prêt" permet d'indiquer si l'œuvre est partie dans un autre musée, ou si elle a été reçue en dépôt. En indiquant une date de retour, le système va la surveiller.</p>
+    <ul>
+        <li>Si la date de retour est dans moins de 15 jours, un <strong>point rouge</strong> s'allume sur la cloche en haut de l'écran.</li>
+        <li>Cliquer sur la cloche ouvre le <strong>Tableau de bord des alertes</strong>, triant les prêts entrants et sortants qui nécessitent une action.</li>
+    </ul>
+
+    <h3>5. L'Historique des Modifications (Audit Log)</h3>
+    <p>Pour assurer la traçabilité du patrimoine, un journal interne tourne en tâche de fond. À chaque fois qu'un modérateur modifie une fiche, le système enregistre silencieusement <strong>Qui, Quand, et Quoi</strong> (Ancienne valeur vs Nouvelle valeur). Les modérateurs peuvent consulter cet historique via le bouton dédié sur la fiche d'une œuvre.</p>
+
+    <h3>6. Exports PDF & Sécurité</h3>
+    <p>Vous pouvez exporter une fiche individuelle ou la liste entière issue d'une recherche en PDF. <br>
+        <strong>⚠️ Sécurité :</strong> Pour éviter que le serveur ne sature (les images pèsent lourd), l'export PDF de liste est bridé à <strong>100 résultats maximum</strong>. Si votre recherche dépasse 100 œuvres, un bandeau rouge vous demandera d'affiner vos filtres.</p>
+
+
+    <h2 id="part2">PARTIE 2 : Guide Technique & Serveur</h2>
+    <p>Cette section est destinée à l'équipe informatique (DSI) en charge du maintien du serveur Windows (RDP).</p>
+
+    <h3>1. Architecture Serveur</h3>
+    <ul>
+        <li><strong>Environnement :</strong> WampServer (64 bits) installé sur un Windows Server RDP.</li>
+        <li><strong>Langage :</strong> PHP 8.4 (Configuration CLI et Apache alignées).</li>
+        <li><strong>Base de données :</strong> MySQL (via le port par défaut 3306). Driver activé : <code>pdo_mysql</code>.</li>
+        <li><strong>Framework Web :</strong> Symfony (Architecture MVC, ORM Doctrine, moteur de template Twig).</li>
+    </ul>
+
+    <div class="alert">
+        <strong>Important concernant WAMP :</strong> Puisque le serveur est un environnement RDP qui peut redémarrer la nuit, l'application WAMP (l'icône verte) n'est pas utilisée. À la place, <strong>Apache et MySQL sont configurés comme des "Services Windows" automatiques</strong> (<code>wampapache64</code> et <code>wampmysqld64</code>). Le site reste ainsi en ligne même si aucune session utilisateur n'est ouverte.
+    </div>
+
+    <h3>2. Configuration Réseau et Routage (Le bypass)</h3>
+    <p>Le fichier <code>hosts</code> de Windows étant verrouillé par la politique de sécurité de l'entreprise, l'accès depuis le réseau local a été configuré différemment :</p>
+    <ul>
+        <li><strong>Le Pare-feu :</strong> Le port 80 (TCP) est ouvert en trafic entrant.</li>
+        <li><strong>La Redirection WAMP :</strong> À la racine de WAMP (<code>C:\wamp64\www\index.php</code>), un script intercepte le trafic et redirige automatiquement les requêtes vers le dossier public de Symfony :<br>
+            <code>header("Location: /symfony/Patrimoine/public/"); exit;</code></li>
+        <li><strong>Apache Vhost :</strong> Le fichier <code>httpd-vhosts.conf</code> utilise la directive <code>Require all granted</code> pour accepter les requêtes provenant des IP du réseau local.</li>
+        <li><strong>Le routage Symfony :</strong> Le paquet <code>symfony/apache-pack</code> a été installé pour générer le fichier <code>.htaccess</code>, indispensable pour qu'Apache comprenne les URL Symfony (comme <code>/collection</code> ou <code>/login</code>).</li>
+    </ul>
+
+    <h3>3. Commandes Utiles (Maintenance Symfony)</h3>
+    <p>Si vous devez intervenir sur le code ou mettre à jour l'application, ouvrez un terminal dans le dossier <code>C:\wamp64\www\symfony\Patrimoine\</code>.</p>
+
+    <div class="code-block">
+        # Vider le cache de Symfony (à faire en cas d'erreur bizarre après une modif Twig)<br>
+        php bin/console cache:clear<br><br>
+
+        # Réinstaller proprement le dossier 'vendor' si Composer plante<br>
+        # (Attention : utiliser 'install', jamais 'update' pour ne pas casser les versions)<br>
+        composer install<br><br>
+
+        # Mettre à jour la structure de la base de données (si ajout d'un champ)<br>
+        php bin/console make:migration<br>
+        php bin/console doctrine:migrations:migrate
+    </div>
+
+    <h3>4. Gestion des Images & PDF</h3>
+    <ul>
+        <li><strong>Stockage :</strong> Les images uploadées ne sont pas en base de données (seul leur nom l'est). Les fichiers physiques sont stockés dans <code>public/images/</code>.</li>
+        <li><strong>PDF (DomPDF) :</strong> Le paramètre <code>isRemoteEnabled</code> est activé dans le contrôleur PDF pour que la librairie puisse charger les images locales correctement via des chemins absolus (<code>$this->getParameter('kernel.project_dir')</code>).</li>
+    </ul>
+
+    <footer>
+        Créé et développé avec passion pour la préservation du patrimoine de la Ville de La Flèche.
+    </footer>
+</div>
+
+</body>
+</html>

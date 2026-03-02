@@ -1,0 +1,64 @@
+#nav-bar {
+    width: 100%;
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+
+    .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        position: relative;
+    }
+
+    /* LE LOGO (Gauche) */
+    img {
+        height: 80px;
+        width: auto;
+    }
+
+    h1 {
+        position: absolute; /* Sort du flux pour se centrer par rapport au container */
+        left: 50%;
+        transform: translateX(-50%); /* Recule de 50% de sa propre largeur pour être pile au milieu */
+        text-align: center;
+        font-size: 1.7rem;
+        margin: 0;
+        padding: 0;
+        white-space: nowrap; /* Évite que ça passe à la ligne si possible */
+    }
+
+    h1 a {
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        display: block;
+    }
+
+    h1 a:hover {
+        color: #198754;
+    }
+
+    .user-info {
+        text-align: right;
+        font-size: 1rem;
+        margin-left: 10px;
+    }
+
+    .user-info a {
+        display: block;
+        color: red;
+        text-decoration: none;
+        margin-top: 5px;
+    }
+
+    .connection a {
+        color: green;
+    }
+
+    .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* Espace entre les boutons et le texte */
+    }
+}

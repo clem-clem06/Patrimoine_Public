@@ -1,0 +1,13 @@
+#alerte{
+    .alerte-image{
+        width: 60px;
+        height: 60px;
+        flex-shrink: 0;
+    }
+
+    .alerte-image-affiche{
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
